@@ -7,24 +7,18 @@ cask "macfolket" do
   desc "Swedish-English dictionary for macOS Dictionary.app"
   homepage "https://github.com/hashier/MacFolket"
 
-  preflight do
-    system_dict = "/Library/Dictionaries/Svensk-English.dictionary"
-    user_dict   = File.expand_path("~/Library/Dictionaries/Svensk-English.dictionary")
-    populated   = ->(bundle) { File.exist?(File.join(bundle, "Contents", "Info.plist")) }
-
-    if populated.call(system_dict)
-      odie "An older MacFolket install was found at #{system_dict}. " \
-           "This Homebrew version installs to ~/Library/Dictionaries/, which would " \
-           "leave two copies registered with Dictionary.app. Remove the old copy first, then retry:\n" \
-           "  sudo rm -rf \"#{system_dict}\"\n" \
-           "  brew reinstall --cask macfolket"
-    end
-
-    if populated.call(user_dict)
-      odie "A non-Homebrew MacFolket install was found at #{user_dict}. " \
-           "Homebrew will not take ownership of existing files. Remove it first, then retry:\n" \
-           "  rm -rf \"#{user_dict}\"\n" \
-           "  brew reinstall --cask macfolket"
+  # The pkg installer puts the dictionary in /Library/Dictionaries. With that copy and
+  # this one registered, Dictionary.app shows duplicates, so abort the install.
+  #
+  # There is no check for ~/Library/Dictionaries on purpose: that is the artifact target
+  # below, so Homebrew itself refuses to replace a copy it did not install. A check here
+  # would never fire either, because if_path_exists does not expand "~".
+  preflight_steps do
+    if_path_exists "/Library/Dictionaries/Svensk-English.dictionary/Contents/Info.plist" do
+      run "/bin/sh",
+          args:         ["-c", "echo 'Older MacFolket found, remove it and retry: " \
+                               "sudo rm -rf /Library/Dictionaries/Svensk-English.dictionary' >&2; exit 1"],
+          print_stderr: false
     end
   end
 
