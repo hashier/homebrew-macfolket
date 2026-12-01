@@ -1,6 +1,6 @@
 cask "macfolket" do
-  version "2026.1"
-  sha256 "21826c95573c07d5c9aef73a94d7f1c99f8f88c6b7e410d2b97fe4c6faa1ad43"
+  version "2026.2"
+  sha256 "0862ffda540eb71132416369eec84f7581b0d654aa6e88e29e14bbdb4176f6c9"
 
   url "https://github.com/hashier/MacFolket/releases/download/v#{version}/MacFolket-#{version}.zip"
   name "MacFolket"
